@@ -1,0 +1,32 @@
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy import ForeignKey
+
+
+class Base(DeclarativeBase):
+    pass
+
+class Image(Base):
+    __tablename__ = "images"
+    id : Mapped[int] = mapped_column(primary_key =  True)
+    asset_id : Mapped[int] = mapped_column(ForeignKey("assets.id"))
+    url : Mapped[str]
+    position : Mapped[int] 
+    
+
+
+class Video(Base):
+    __tablename__ = "videos"
+    id : Mapped[int] = mapped_column(primary_key =  True)
+    asset_id : Mapped[int] = mapped_column(ForeignKey("assets.id"))
+    url : Mapped[str] 
+
+class Asset(Base):
+    __tablename__ = "assets"
+
+    id : Mapped[int] = mapped_column(primary_key =  True)
+    price : Mapped[int] 
+    m_square : Mapped[int] 
+    location : Mapped[str]
+    description : Mapped[str | None] 
+    images : Mapped[list["Image"]] = relationship()
+    videos : Mapped[list["Video"]] = relationship()
