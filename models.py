@@ -8,7 +8,7 @@ class Base(DeclarativeBase):
 class Image(Base):
     __tablename__ = "images"
     id : Mapped[int] = mapped_column(primary_key =  True)
-    asset_id : Mapped[int] = mapped_column(ForeignKey("assets.id"))
+    asset_id : Mapped[int] = mapped_column(ForeignKey("assets.id",ondelete="CASCADE" ))
     url : Mapped[str]
     position : Mapped[int] 
     
@@ -17,7 +17,7 @@ class Image(Base):
 class Video(Base):
     __tablename__ = "videos"
     id : Mapped[int] = mapped_column(primary_key =  True)
-    asset_id : Mapped[int] = mapped_column(ForeignKey("assets.id"))
+    asset_id : Mapped[int] = mapped_column(ForeignKey("assets.id",ondelete="CASCADE"))
     url : Mapped[str] 
 
 class Asset(Base):
@@ -28,5 +28,5 @@ class Asset(Base):
     m_square : Mapped[int | None] 
     location : Mapped[str| None]
     description : Mapped[str | None] 
-    images : Mapped[list["Image"]] = relationship()
-    videos : Mapped[list["Video"]] = relationship()
+    images : Mapped[list["Image"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
+    videos : Mapped[list["Video"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
