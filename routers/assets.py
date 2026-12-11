@@ -1,26 +1,90 @@
-from fastapi import APIRouter
-
+from fastapi import APIRouter,Depends, HTTPException
+from sqlalchemy.orm import Session
+from schemas import AssetCreateInput, AssetCreateOutput,AssetChangeInput
+from database import get_db
+from models import Asset
+from sqlalchemy import select
 
 
 router = APIRouter(prefix="/assets", tags = ["Assets"])
 
-@router.post("")
-def add_asset():
-    ...
+@router.post("", status_code=201)
+def add_asset(asset: AssetCreateInput, db: Session = Depends(get_db)) -> AssetCreateOutput :
+    assett = Asset(
+        location = asset.location,
+        price = asset.price,
+        m_square = asset.m_square,
+        description = asset.description
+        
+    )
+
+    try:
+        db.add(assett)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    db.refresh(assett)
+    return assett
+
 
 
 @router.get('/{asset_id}')
-def get_asset(asset_id:int):
-    ...
+def get_asset(asset_id:int, db: Session = Depends(get_db)) ->AssetCreateOutput:
+    asset = db.get(Asset,asset_id)
+    
+    if asset is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Asset not found"
+        )
+    return asset
 
 @router.get("")
-def list_assets():
-    ...
+def list_assets(db: Session = Depends(get_db)) -> list[AssetCreateOutput]:
+    
+    asset_list = db.scalars(select(Asset)).all()
+    return asset_list
 
-@router.delete('/{asset_id}')
-def delete_asset(asset_id:int):
-    ...
+
+@router.delete('/{asset_id}',status_code=204)
+def delete_asset(asset_id:int, db: Session = Depends(get_db)) -> None:
+    asset =  db.get(Asset, asset_id)
+
+    if asset is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Asset not found"
+        )
+
+    try:
+        db.delete(asset)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 @router.patch('/{asset_id}')
-def change_asset(asset_id:int):
-    ...
+def change_asset(asset_id: int, data : AssetChangeInput, db: Session = Depends(get_db)) -> AssetCreateOutput:
+    asset = db.get(Asset, asset_id)
+    
+    if asset is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Asset not found"
+            )
+    change = data.model_dump(exclude_unset=True)
+    for field, index in change.items():
+        setattr(asset, field, index)
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+
+        raise
+
+    db.refresh(asset)
+    return asset
+        

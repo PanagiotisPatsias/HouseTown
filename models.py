@@ -24,9 +24,9 @@ class Asset(Base):
     __tablename__ = "assets"
 
     id : Mapped[int] = mapped_column(primary_key =  True)
-    price : Mapped[int] 
-    m_square : Mapped[int] 
-    location : Mapped[str]
+    price : Mapped[int | None] 
+    m_square : Mapped[int | None] 
+    location : Mapped[str| None]
     description : Mapped[str | None] 
     images : Mapped[list["Image"]] = relationship()
     videos : Mapped[list["Video"]] = relationship()
