@@ -1,18 +1,88 @@
-from fastapi import APIRouter
-
+from fastapi import APIRouter,Depends, HTTPException,UploadFile
+from sqlalchemy.orm import Session
+from database import get_db
+from models import Image,Asset
+from schemas import ImageOutput, ImageChangeInput,ImageChangeInput
+from sqlalchemy import select, func
 
 router = APIRouter(prefix="/assets/{asset_id}/images", tags = ["Images"])
 
 @router.post('')
-def add_image(asset_id : int):
-    ...
+def add_image(asset_id : int, file: UploadFile, db: Session = Depends(get_db)) -> ImageOutput:
+    asset = db.get(Asset,asset_id)
+    
+    if asset is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Asset not found"
+        )
+    max_position = db.scalar(select(func.max(Image.position)).where(Image.asset_id == asset_id))
+    if max_position is None:
+        max_position = 0
+    else:
+        max_position += 1
+    
+    image = Image(
+        asset_id = asset_id,
+        url = file.filename,
+        position =  max_position
+
+    )
+
+    try:
+        db.add(image)
+        db.commit()
+    except Exception:
+        db.rollback()
+
+        raise
+    db.refresh(image)
+    return image      
+    
 
 
-@router.delete('/{image_id}')
-def delete_image(asset_id : int, image_id : int):
-    ...
+@router.delete('/{image_id}', status_code=204)
+def delete_image(asset_id : int, image_id : int, db: Session = Depends(get_db))->None:
+    image = db.get(Image, image_id)
+
+    if image is None or image.asset_id != asset_id:
+        raise HTTPException(
+            status_code=404,
+            detail="Image not found"
+        )
+
+    try:
+        db.delete(image)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 @router.put('/order')
-def order_image(asset_id : int):
-    ...
+def order_image(asset_id : int, data:ImageChangeInput, db: Session = Depends(get_db))->list[ImageOutput]:
+    image_list = db.scalars(select(Image).where(Image.asset_id==asset_id)).all()
+
+   
+    sent_ids = data.image_ids
+    existing_ids = {image.id for image in image_list}
+    if len(sent_ids) != len(set(sent_ids)) or set(sent_ids) != existing_ids:
+        raise HTTPException(
+            status_code=400,
+            detail="image_ids must contain every image of this asset exactly once"
+        )
+
+    images_by_id = {image.id: image for image in image_list}
+    for index, image_id in enumerate(sent_ids):
+        images_by_id[image_id].position = index
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    return sorted(image_list, key=lambda image: image.position)
+
+    
+
