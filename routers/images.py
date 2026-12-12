@@ -35,7 +35,7 @@ def add_image(asset_id : int, file: UploadFile, db: Session = Depends(get_db)) -
         db.commit()
     except Exception:
         db.rollback()
-
+        delete_file(key)
         raise
     db.refresh(image)
     return image      
