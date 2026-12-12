@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models import Video, Asset
 from schemas import VideoOutput
-from storage import save_file
+from storage import save_file, delete_file
 
 router = APIRouter(prefix="/assets/{asset_id}/videos", tags = ["Videos"])
 
@@ -45,9 +45,13 @@ def delete_video(asset_id: int, video_id: int, db: Session = Depends(get_db)) ->
             detail="Video not found"
         )
 
+    key = video.url
+
     try:
         db.delete(video)
         db.commit()
     except Exception:
         db.rollback()
         raise
+
+    delete_file(key)

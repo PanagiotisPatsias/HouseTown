@@ -4,6 +4,7 @@ from schemas import AssetCreateInput, AssetCreateOutput,AssetChangeInput
 from database import get_db
 from models import Asset
 from sqlalchemy import select
+from storage import delete_file
 
 
 router = APIRouter(prefix="/assets", tags = ["Assets"])
@@ -57,6 +58,8 @@ def delete_asset(asset_id:int, db: Session = Depends(get_db)) -> None:
             status_code=404,
             detail="Asset not found"
         )
+   
+    keys = [image.url for image in asset.images] + [video.url for video in asset.videos]
 
     try:
         db.delete(asset)
@@ -64,6 +67,10 @@ def delete_asset(asset_id:int, db: Session = Depends(get_db)) -> None:
     except Exception:
         db.rollback()
         raise
+
+    for key in keys:
+        delete_file(key)
+
 
 @router.patch('/{asset_id}')
 def change_asset(asset_id: int, data : AssetChangeInput, db: Session = Depends(get_db)) -> AssetCreateOutput:

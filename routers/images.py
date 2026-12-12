@@ -4,7 +4,7 @@ from database import get_db
 from models import Image,Asset
 from schemas import ImageOutput, ImageChangeInput,ImageChangeInput
 from sqlalchemy import select, func
-from storage import save_file
+from storage import save_file, delete_file
 
 router = APIRouter(prefix="/assets/{asset_id}/images", tags = ["Images"])
 
@@ -52,12 +52,16 @@ def delete_image(asset_id : int, image_id : int, db: Session = Depends(get_db))-
             detail="Image not found"
         )
 
+    key = image.url
+
     try:
         db.delete(image)
         db.commit()
     except Exception:
         db.rollback()
         raise
+
+    delete_file(key)
 
 
 @router.put('/order')
