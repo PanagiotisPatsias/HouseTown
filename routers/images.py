@@ -4,6 +4,7 @@ from database import get_db
 from models import Image,Asset
 from schemas import ImageOutput, ImageChangeInput,ImageChangeInput
 from sqlalchemy import select, func
+from storage import save_file
 
 router = APIRouter(prefix="/assets/{asset_id}/images", tags = ["Images"])
 
@@ -21,10 +22,10 @@ def add_image(asset_id : int, file: UploadFile, db: Session = Depends(get_db)) -
         max_position = 0
     else:
         max_position += 1
-    
+    key = save_file(file)
     image = Image(
         asset_id = asset_id,
-        url = file.filename,
+        url = key,
         position =  max_position
 
     )

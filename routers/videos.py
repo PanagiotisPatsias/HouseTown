@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models import Video, Asset
 from schemas import VideoOutput
-
+from storage import save_file
 
 router = APIRouter(prefix="/assets/{asset_id}/videos", tags = ["Videos"])
 
@@ -17,10 +17,11 @@ def add_video(asset_id: int, file: UploadFile, db: Session = Depends(get_db)) ->
             status_code=404,
             detail="Asset not found"
         )
+    key = save_file(file)
 
     video = Video(
         asset_id = asset_id,
-        url = file.filename,
+        url = key,
     )
 
     try:
