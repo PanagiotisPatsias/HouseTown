@@ -1,5 +1,5 @@
-from pydantic import BaseModel, ConfigDict
-from models import Image,Video, Asset
+from pydantic import BaseModel, ConfigDict,field_serializer
+from storage import file_url
 
 
 class AssetCreateInput(BaseModel):
@@ -16,10 +16,17 @@ class AssetChangeInput(BaseModel):
     description : str | None = None
 
 class ImageOutput(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id : int
     asset_id : int
     url : str
     position : int
+
+    
+    @field_serializer("url")
+    def serialize_url(self, key: str) -> str:
+        return file_url(key)
 
 class ImageChangeInput(BaseModel):
     image_ids : list[int]
@@ -30,6 +37,10 @@ class VideoOutput(BaseModel):
     id : int
     asset_id : int
     url : str
+
+    @field_serializer("url")
+    def serialize_url(self, key: str) -> str:
+        return file_url(key)
 
 class AssetCreateOutput(BaseModel):
     model_config = ConfigDict(from_attributes=True)
