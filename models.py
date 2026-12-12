@@ -28,5 +28,5 @@ class Asset(Base):
     m_square : Mapped[int | None] 
     location : Mapped[str| None]
     description : Mapped[str | None] 
-    images : Mapped[list["Image"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
+    images : Mapped[list["Image"]] = relationship(cascade="all, delete-orphan", passive_deletes=True, order_by=Image.position)
     videos : Mapped[list["Video"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
