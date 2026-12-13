@@ -1,9 +1,18 @@
 import { Suspense } from "react";
 import type { Asset } from "@/lib/types";
+import { notFound } from "next/navigation";
 
 async function AssetDetails({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const res = await fetch(`${process.env.API_URL}/assets/${id}`);
+
+  if (res.status === 404) {
+    notFound();
+  }
+  if (!res.ok) {
+    throw new Error(`Failed to load asset ${id}: ${res.status}`);
+  }
+
   const asset: Asset = await res.json();
 
   return (
