@@ -1,28 +1,7 @@
 import { Suspense } from "react";
+import type { Asset } from "@/lib/types";
+import PropertyCard from "@/components/PropertyCard";
 
-// Mirrors the FastAPI output schemas (schemas.py).
-type Asset = {
-  id: number;
-  location: string | null;
-  price: number | null;
-  m_square: number | null;
-  description: string | null;
-  images: Image[];
-  videos: Video[];
-};
-
-type Image = {
-  id: number;
-  asset_id: number;
-  url: string;
-  position: number;
-};
-
-type Video = {
-  id: number;
-  asset_id: number;
-  url: string;
-};
 
 
 async function AssetList() {
@@ -30,13 +9,11 @@ async function AssetList() {
   const assets: Asset[] = await res.json();
 
   return (
-    <ul>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {assets.map((asset) => (
-        <li key={asset.id}>
-          {asset.location} – €{asset.price}
-        </li>
+        <PropertyCard key={asset.id} asset={asset} />
       ))}
-    </ul>
+    </div>
   );
 }
 
