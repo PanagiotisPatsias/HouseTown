@@ -12,6 +12,7 @@ router = APIRouter(prefix="/assets", tags = ["Assets"])
 @router.post("", status_code=201)
 def add_asset(asset: AssetCreateInput, db: Session = Depends(get_db)) -> AssetCreateOutput :
     assett = Asset(
+        listing_type = asset.listing_type,
         location = asset.location,
         price = asset.price,
         m_square = asset.m_square,

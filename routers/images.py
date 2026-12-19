@@ -2,13 +2,13 @@ from fastapi import APIRouter,Depends, HTTPException,UploadFile
 from sqlalchemy.orm import Session
 from database import get_db
 from models import Image,Asset
-from schemas import ImageOutput, ImageChangeInput,ImageChangeInput
+from schemas import ImageOutput, ImageChangeInput
 from sqlalchemy import select, func
-from storage import save_file, delete_file
+from storage import save_image, delete_file, FileTooLarge, UnsupportedFileType, MAX_IMAGE_BYTES
 
 router = APIRouter(prefix="/assets/{asset_id}/images", tags = ["Images"])
 
-@router.post('')
+@router.post('', status_code=201)
 def add_image(asset_id : int, file: UploadFile, db: Session = Depends(get_db)) -> ImageOutput:
     asset = db.get(Asset,asset_id)
     
@@ -22,7 +22,18 @@ def add_image(asset_id : int, file: UploadFile, db: Session = Depends(get_db)) -
         max_position = 0
     else:
         max_position += 1
-    key = save_file(file)
+    try:
+        key = save_image(file)
+    except FileTooLarge:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Image is larger than {MAX_IMAGE_BYTES // (1024 * 1024)} MB"
+        )
+    except UnsupportedFileType:
+        raise HTTPException(
+            status_code=415,
+            detail="Only JPEG, PNG and WebP images are allowed"
+        )
     image = Image(
         asset_id = asset_id,
         url = key,
@@ -66,6 +77,12 @@ def delete_image(asset_id : int, image_id : int, db: Session = Depends(get_db))-
 
 @router.put('/order')
 def order_image(asset_id : int, data:ImageChangeInput, db: Session = Depends(get_db))->list[ImageOutput]:
+    if db.get(Asset, asset_id) is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Asset not found"
+        )
+
     image_list = db.scalars(select(Image).where(Image.asset_id==asset_id)).all()
 
    

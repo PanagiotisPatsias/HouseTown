@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models import Video, Asset
 from schemas import VideoOutput
-from storage import save_file, delete_file
+from storage import save_video, delete_file, FileTooLarge, UnsupportedFileType, MAX_VIDEO_BYTES
 
 router = APIRouter(prefix="/assets/{asset_id}/videos", tags = ["Videos"])
 
@@ -17,7 +17,18 @@ def add_video(asset_id: int, file: UploadFile, db: Session = Depends(get_db)) ->
             status_code=404,
             detail="Asset not found"
         )
-    key = save_file(file)
+    try:
+        key = save_video(file)
+    except FileTooLarge:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Video is larger than {MAX_VIDEO_BYTES // (1024 * 1024)} MB"
+        )
+    except UnsupportedFileType:
+        raise HTTPException(
+            status_code=415,
+            detail="Only MP4, MOV and WebM videos are allowed"
+        )
 
     video = Video(
         asset_id = asset_id,
