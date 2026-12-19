@@ -1,14 +1,9 @@
 import { Suspense } from "react";
-import type { Asset } from "@/lib/types";
 import PropertyCard from "@/components/PropertyCard";
+import { getAssetList } from "@/lib/api";
 
 async function AssetList() {
-  const res = await fetch(`${process.env.API_URL}/assets`);
-
-  if (!res.ok) {
-    throw new Error(`Failed to load assets: ${res.status}`);
-  }
-  const assets: Asset[] = await res.json();
+  const assets = await getAssetList();
 
   return assets.length === 0 ? (
     <p>No properties yet.</p>

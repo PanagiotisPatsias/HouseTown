@@ -1,5 +1,8 @@
+export type ListingType = "sale" | "rent";
+
 export type Asset = {
   id: number;
+  listing_type: ListingType;
   location: string | null;
   price: number | null;
   m_square: number | null;

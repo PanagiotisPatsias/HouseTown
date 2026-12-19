@@ -1,26 +1,21 @@
 import { Suspense } from "react";
-import type { Asset } from "@/lib/types";
-import { notFound } from "next/navigation";
+import {getAssetDetails} from "@/lib/api";
 
 async function AssetDetails({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const res = await fetch(`${process.env.API_URL}/assets/${id}`);
-
-  if (res.status === 404) {
-    notFound();
-  }
-  if (!res.ok) {
-    throw new Error(`Failed to load asset ${id}: ${res.status}`);
-  }
-
-  const asset: Asset = await res.json();
+  
+  const asset = await getAssetDetails(id)
 
   return (
     <div className="space-y-6">
       <div className="space-y-2">
+        <p className="text-sm font-semibold uppercase">
+          {asset.listing_type === "rent" ? "For rent" : "For sale"}
+        </p>
         <h1 className="text-2xl font-bold">{asset.location ?? "Property"}</h1>
         <p>
-          €{asset.price} – {asset.m_square} m²
+          €{asset.price}
+          {asset.listing_type === "rent" && " / month"} – {asset.m_square} m²
         </p>
         {asset.description && <p>{asset.description}</p>}
       </div>
@@ -35,6 +30,14 @@ async function AssetDetails({ params }: { params: Promise<{ id: string }> }) {
           />
         ))}
       </div>
+
+      {asset.videos.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {asset.videos.map((video) => (
+            <video key={video.id} src={video.url} controls preload="metadata" className="w-full rounded" />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

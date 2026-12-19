@@ -14,9 +14,13 @@ export default function PropertyCard({ asset }: { asset: Asset }) {
         ) : (
           <div className="h-48 w-full rounded bg-gray-200" />
         )}
+        <p className="text-sm font-semibold uppercase">
+          {asset.listing_type === "rent" ? "For rent" : "For sale"}
+        </p>
         <h2 className="text-lg font-semibold">{asset.location ?? "Property"}</h2>
         <p>
-          €{asset.price} – {asset.m_square} m²
+          €{asset.price}
+          {asset.listing_type === "rent" && " / month"} – {asset.m_square} m²
         </p>
       </div>
     </Link>
