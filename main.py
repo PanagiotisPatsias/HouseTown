@@ -3,6 +3,7 @@ from routers import assets
 from routers import images  
 from routers import videos  
 from routers import auth
+from routers import slides
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -15,6 +16,8 @@ api.include_router(images.router)
 api.include_router(videos.router)
 
 api.include_router(auth.router)
+
+api.include_router(slides.router)
 
 api.mount("/media", StaticFiles(directory = "media"), name = "media")
 

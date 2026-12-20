@@ -34,3 +34,14 @@ class Asset(Base):
     description : Mapped[str | None] 
     images : Mapped[list["Image"]] = relationship(cascade="all, delete-orphan", passive_deletes=True, order_by=Image.position)
     videos : Mapped[list["Video"]] = relationship(cascade="all, delete-orphan", passive_deletes=True, order_by=Video.id)
+
+
+class Slide(Base):
+    """A photo in the home page slideshow, chosen by the realtor."""
+    __tablename__ = "slides"
+    id : Mapped[int] = mapped_column(primary_key = True)
+    url : Mapped[str]
+    position : Mapped[int]
+    caption : Mapped[str | None] = mapped_column(String(120))
+    # Optional link to a property. Deleting the property keeps the slide.
+    asset_id : Mapped[int | None] = mapped_column(ForeignKey("assets.id", ondelete="SET NULL"))

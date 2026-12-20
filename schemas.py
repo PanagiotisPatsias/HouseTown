@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, field_serializer, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
 from storage import file_url
 
 ListingType = Literal["sale", "rent"]
@@ -68,3 +68,35 @@ class AssetCreateOutput(BaseModel):
     description : str | None
     images: list[ImageOutput] | None
     videos: list[VideoOutput] | None
+
+
+class SlideOutput(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id : int
+    url : str
+    position : int
+    caption : str | None
+    asset_id : int | None
+
+    @field_serializer("url")
+    def serialize_url(self, key: str) -> str:
+        return file_url(key)
+
+
+class SlideChangeInput(BaseModel):
+    # Both optional: send only what changes. null removes the caption / link.
+    caption : str | None = Field(default=None, max_length=120)
+    asset_id : int | None = None
+
+    @field_validator("caption")
+    @classmethod
+    def empty_caption_is_none(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        return value or None
+
+
+class SlideOrderInput(BaseModel):
+    slide_ids : list[int]
