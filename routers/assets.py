@@ -1,4 +1,5 @@
 from fastapi import APIRouter,Depends, HTTPException
+from auth import require_admin
 from sqlalchemy.orm import Session
 from schemas import AssetCreateInput, AssetCreateOutput,AssetChangeInput
 from database import get_db
@@ -9,7 +10,7 @@ from storage import delete_file
 
 router = APIRouter(prefix="/assets", tags = ["Assets"])
 
-@router.post("", status_code=201)
+@router.post("", status_code=201, dependencies=[Depends(require_admin)])
 def add_asset(asset: AssetCreateInput, db: Session = Depends(get_db)) -> AssetCreateOutput :
     assett = Asset(
         listing_type = asset.listing_type,
@@ -50,7 +51,7 @@ def list_assets(db: Session = Depends(get_db)) -> list[AssetCreateOutput]:
     return asset_list
 
 
-@router.delete('/{asset_id}',status_code=204)
+@router.delete('/{asset_id}',status_code=204, dependencies=[Depends(require_admin)])
 def delete_asset(asset_id:int, db: Session = Depends(get_db)) -> None:
     asset =  db.get(Asset, asset_id)
 
@@ -73,7 +74,7 @@ def delete_asset(asset_id:int, db: Session = Depends(get_db)) -> None:
         delete_file(key)
 
 
-@router.patch('/{asset_id}')
+@router.patch('/{asset_id}', dependencies=[Depends(require_admin)])
 def change_asset(asset_id: int, data : AssetChangeInput, db: Session = Depends(get_db)) -> AssetCreateOutput:
     asset = db.get(Asset, asset_id)
     

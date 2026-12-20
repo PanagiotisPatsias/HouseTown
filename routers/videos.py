@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from auth import require_admin
 from sqlalchemy.orm import Session
 from database import get_db
 from models import Video, Asset
@@ -8,7 +9,7 @@ from storage import save_video, delete_file, FileTooLarge, UnsupportedFileType, 
 router = APIRouter(prefix="/assets/{asset_id}/videos", tags = ["Videos"])
 
 
-@router.post('', status_code=201)
+@router.post('', status_code=201, dependencies=[Depends(require_admin)])
 def add_video(asset_id: int, file: UploadFile, db: Session = Depends(get_db)) -> VideoOutput:
     asset = db.get(Asset, asset_id)
 
@@ -47,7 +48,7 @@ def add_video(asset_id: int, file: UploadFile, db: Session = Depends(get_db)) ->
     return video
 
 
-@router.delete('/{video_id}', status_code=204)
+@router.delete('/{video_id}', status_code=204, dependencies=[Depends(require_admin)])
 def delete_video(asset_id: int, video_id: int, db: Session = Depends(get_db)) -> None:
     video = db.get(Video, video_id)
 
