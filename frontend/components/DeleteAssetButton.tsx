@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { adminFetch } from "@/lib/adminFetch";
 
 export default function DeleteAssetButton({ assetId, name }: { assetId: number; name: string }) {
   const router = useRouter();
@@ -17,7 +18,7 @@ export default function DeleteAssetButton({ assetId, name }: { assetId: number; 
     setDeleting(true);
     setError(null);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/assets/${assetId}`, {
+      const res = await adminFetch(`/assets/${assetId}`, {
         method: "DELETE",
       });
       // 404 means it is already gone, which is the result we wanted anyway.

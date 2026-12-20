@@ -1,3 +1,4 @@
+import RequireAdmin from "@/components/RequireAdmin";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getAssetList } from "@/lib/api";
@@ -45,13 +46,15 @@ async function AssetList() {
 export default function AdminPage() {
   return (
     <main className="space-y-4 p-4">
-      <h1 className="text-2xl font-bold">Admin – Properties</h1>
-      <Link href="/admin/new" className="inline-block rounded border px-4 py-2">
-        + New property
-      </Link>
-      <Suspense fallback={<p>Loading properties...</p>}>
-        <AssetList />
-      </Suspense>
+      <RequireAdmin>
+        <h1 className="text-2xl font-bold">Admin – Properties</h1>
+        <Link href="/admin/new" className="inline-block rounded border px-4 py-2">
+          + New property
+        </Link>
+        <Suspense fallback={<p>Loading properties...</p>}>
+          <AssetList />
+        </Suspense>
+      </RequireAdmin>
     </main>
   );
 }

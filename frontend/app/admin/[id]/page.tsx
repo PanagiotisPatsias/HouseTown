@@ -1,3 +1,4 @@
+import RequireAdmin from "@/components/RequireAdmin";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getAssetDetails } from "@/lib/api";
@@ -45,12 +46,14 @@ async function AdminAssetDetails({ params }: { params: Promise<{ id: string }> }
 export default function AdminAssetPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="space-y-4 p-4">
-      <Link href="/admin" className="underline">
-        ← All properties
-      </Link>
-      <Suspense fallback={<p>Loading...</p>}>
-        <AdminAssetDetails params={params} />
-      </Suspense>
+      <RequireAdmin>
+        <Link href="/admin" className="underline">
+          ← All properties
+        </Link>
+        <Suspense fallback={<p>Loading...</p>}>
+          <AdminAssetDetails params={params} />
+        </Suspense>
+      </RequireAdmin>
     </main>
   );
 }

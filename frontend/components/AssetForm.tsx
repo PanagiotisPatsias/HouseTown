@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Asset, ListingType } from "@/lib/types";
+import { adminFetch } from "@/lib/adminFetch";
 
 // An empty input means "not filled in", which the backend stores as null.
 function toNumberOrNull(value: string): number | null {
@@ -42,12 +43,10 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
     setError(null);
     setSaved(false);
 
-    const url = isEdit
-      ? `${process.env.NEXT_PUBLIC_API_URL}/assets/${asset.id}`
-      : `${process.env.NEXT_PUBLIC_API_URL}/assets`;
+    const path = isEdit ? `/assets/${asset.id}` : "/assets";
 
     try {
-      const res = await fetch(url, {
+      const res = await adminFetch(path, {
         method: isEdit ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

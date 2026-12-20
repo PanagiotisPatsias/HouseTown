@@ -3,8 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Video } from "@/lib/types";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { adminFetch } from "@/lib/adminFetch";
 
 function uploadErrorMessage(fileName: string, status: number): string {
   if (status === 413) return `${fileName}: the file is too large (max 200 MB).`;
@@ -31,7 +30,7 @@ export default function VideoManager({ assetId, videos }: { assetId: number; vid
       const body = new FormData();
       body.append("file", file);
       try {
-        const res = await fetch(`${API_URL}/assets/${assetId}/videos`, { method: "POST", body });
+        const res = await adminFetch(`/assets/${assetId}/videos`, { method: "POST", body });
         if (!res.ok) failed.push(uploadErrorMessage(file.name, res.status));
       } catch {
         failed.push(`${file.name}: could not reach the server.`);
@@ -50,7 +49,7 @@ export default function VideoManager({ assetId, videos }: { assetId: number; vid
     setBusy(true);
     setErrors([]);
     try {
-      const res = await fetch(`${API_URL}/assets/${assetId}/videos/${video.id}`, { method: "DELETE" });
+      const res = await adminFetch(`/assets/${assetId}/videos/${video.id}`, { method: "DELETE" });
       if (!res.ok) setErrors([`Could not delete the video (error ${res.status}).`]);
     } catch {
       setErrors(["Could not reach the server."]);

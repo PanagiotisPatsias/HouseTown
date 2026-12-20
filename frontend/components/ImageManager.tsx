@@ -3,8 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Image } from "@/lib/types";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { adminFetch } from "@/lib/adminFetch";
 
 // Turn a failed response into a message the realtor can understand.
 function uploadErrorMessage(fileName: string, status: number): string {
@@ -33,7 +32,7 @@ export default function ImageManager({ assetId, images }: { assetId: number; ima
       const body = new FormData();
       body.append("file", file);
       try {
-        const res = await fetch(`${API_URL}/assets/${assetId}/images`, { method: "POST", body });
+        const res = await adminFetch(`/assets/${assetId}/images`, { method: "POST", body });
         if (!res.ok) failed.push(uploadErrorMessage(file.name, res.status));
       } catch {
         failed.push(`${file.name}: could not reach the server.`);
@@ -52,7 +51,7 @@ export default function ImageManager({ assetId, images }: { assetId: number; ima
     setBusy(true);
     setErrors([]);
     try {
-      const res = await fetch(`${API_URL}/assets/${assetId}/images/${image.id}`, { method: "DELETE" });
+      const res = await adminFetch(`/assets/${assetId}/images/${image.id}`, { method: "DELETE" });
       if (!res.ok) setErrors([`Could not delete the photo (error ${res.status}).`]);
     } catch {
       setErrors(["Could not reach the server."]);
@@ -70,7 +69,7 @@ export default function ImageManager({ assetId, images }: { assetId: number; ima
     setBusy(true);
     setErrors([]);
     try {
-      const res = await fetch(`${API_URL}/assets/${assetId}/images/order`, {
+      const res = await adminFetch(`/assets/${assetId}/images/order`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image_ids: ids }),
