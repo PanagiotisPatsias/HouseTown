@@ -44,7 +44,7 @@ async function AssetDetails({ params }: { params: Promise<{ id: string }> }) {
 
 export default function AssetPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="p-4">
+    <main className="mx-auto max-w-7xl px-4 py-8">
       <Suspense fallback={<p>Loading...</p>}>
         <AssetDetails params={params} />
       </Suspense>
