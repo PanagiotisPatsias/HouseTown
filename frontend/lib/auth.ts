@@ -2,6 +2,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { apiUrl } from "@/lib/config";
 
 export const SESSION_COOKIE = "housetown_admin";
 
@@ -12,7 +13,7 @@ export const requireAdmin = cache(async (): Promise<string> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) redirect("/login");
 
-  const res = await fetch(`${process.env.API_URL}/auth/me`, {
+  const res = await fetch(`${apiUrl()}/auth/me`, {
     headers: { Cookie: `${SESSION_COOKIE}=${token}` },
   });
   if (res.status === 401) redirect("/login");

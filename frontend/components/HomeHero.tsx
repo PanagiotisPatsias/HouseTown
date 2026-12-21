@@ -1,22 +1,29 @@
-import Link from "next/link";
+import { Suspense } from "react";
+import HeroSlideshow from "@/components/HeroSlideshow";
+import HeroText from "@/components/HeroText";
+import { getSlides } from "@/lib/api";
+import { getLocale, getT } from "@/lib/i18n/server";
 
-// Temporary hero. In the next step this becomes the slideshow of photos
-// that the realtor chooses.
+// Shown while the slides load, and when the realtor hasn't added any.
+async function PlainBanner() {
+  const t = await getT();
+  return (
+    <section className="relative flex h-[70vh] min-h-[420px] max-h-[760px] items-center bg-ink">
+      <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink-soft to-copper-dark/60" />
+      <HeroText t={t.hero} />
+    </section>
+  );
+}
+
+async function SlidesOrBanner() {
+  const [slides, locale] = await Promise.all([getSlides(), getLocale()]);
+  return slides.length > 0 ? <HeroSlideshow slides={slides} locale={locale} /> : <PlainBanner />;
+}
+
 export default function HomeHero() {
   return (
-    <section className="relative flex min-h-[60vh] items-center bg-ink">
-      <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink-soft to-copper-dark/60" />
-      <div className="relative mx-auto w-full max-w-7xl space-y-5 px-4 py-20 text-white">
-        <p className="text-sm font-semibold tracking-[0.3em] text-copper uppercase">House Town Real Estate</p>
-        <h1 className="max-w-2xl text-4xl font-bold leading-tight sm:text-5xl">Find your next home</h1>
-        <p className="max-w-xl text-lg text-gray-300">Homes for sale and rent, chosen and shown in person by our office in Sykies, Thessaloniki.</p>
-        <Link
-          href="#properties"
-          className="inline-block rounded-lg bg-copper px-6 py-3 font-semibold text-ink transition hover:bg-copper-dark hover:text-white"
-        >
-          See properties
-        </Link>
-      </div>
-    </section>
+    <Suspense fallback={<PlainBanner />}>
+      <SlidesOrBanner />
+    </Suspense>
   );
 }

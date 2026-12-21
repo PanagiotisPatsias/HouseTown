@@ -7,7 +7,7 @@
   --color-copper: #c4865a;
   --color-copper-dark: #9a5f37;
   --color-sand: #f7f3ef;
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-sans-loaded), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 

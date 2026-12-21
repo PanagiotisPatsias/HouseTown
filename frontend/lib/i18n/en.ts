@@ -1,0 +1,111 @@
+// English texts. This file defines which texts exist; el.ts and de.ts must
+// have exactly the same keys (TypeScript checks it). Placeholders like {n}
+// are filled with fill() from config.ts.
+
+const en = {
+  meta: {
+    title: "House Town Real Estate",
+    description: "Homes for sale and rent – House Town Real Estate, Sykies, Thessaloniki.",
+  },
+  nav: {
+    properties: "Properties",
+    forSale: "For sale",
+    forRent: "For rent",
+    contact: "Contact",
+    home: "home",
+    language: "Language",
+  },
+  listing: {
+    sale: "For sale",
+    rent: "For rent",
+    perMonth: "/ month",
+    priceOnRequest: "Price on request",
+  },
+  hero: {
+    title: "Find your next home",
+    subtitle: "Homes for sale and rent, chosen and shown in person by our office in Sykies, Thessaloniki.",
+    cta: "See properties",
+    carouselLabel: "Featured photos",
+    viewProperty: "View property →",
+    previous: "Previous photo",
+    next: "Next photo",
+    showPhoto: "Show photo {i} of {n}",
+  },
+  home: {
+    heading: "Our properties",
+    loading: "Loading properties...",
+    countOne: "1 property",
+    countOther: "{n} properties",
+    noMatch: "No properties match these filters.",
+    showAll: "Show all properties",
+  },
+  filters: {
+    all: "All",
+    typeLabel: "Listing type",
+    clear: "Clear filters",
+    location: "Location",
+    locationPlaceholder: "e.g. Kalamaria",
+    minPrice: "Min price (€)",
+    maxPrice: "Max price (€)",
+    minSize: "Min size (m²)",
+    sortBy: "Sort by",
+    sortNewest: "Newest",
+    sortPriceAsc: "Price: low to high",
+    sortPriceDesc: "Price: high to low",
+    sortSizeDesc: "Size: largest",
+  },
+  card: {
+    photos: "{n} photos",
+    noPhoto: "No photo yet",
+  },
+  property: {
+    back: "All properties",
+    loading: "Loading...",
+    type: "Type",
+    size: "Size",
+    location: "Location",
+    description: "Description",
+    videos: "Videos",
+    fallbackTitle: "Property",
+    contactTitle: "Interested in this property?",
+    contactText: "Call or email us and mention property #{id}.",
+    call: "Call {phone}",
+    email: "Send an email",
+    emailSubject: "Property #{id} – {title}",
+  },
+  gallery: {
+    noPhotos: "No photos yet",
+    open: "Open photo {i} of {n}",
+    seeAll: "See all {n} photos",
+    more: "+{n} more",
+    close: "Close",
+    previous: "Previous photo",
+    next: "Next photo",
+    show: "Show photo {i}",
+    photoAlt: "{title} – photo {i}",
+    dialogLabel: "{title} – photos",
+  },
+  footer: {
+    tagline: "Homes for sale and rent. Call us or send an email and we will help you find the right property.",
+    contact: "Contact",
+    phone: "Phone",
+    email: "Email",
+    office: "Office",
+    properties: "Properties",
+    allProperties: "All properties",
+  },
+  notFound: {
+    title: "Property not found",
+    text: "This property may have been removed.",
+    back: "Back to all properties",
+  },
+  error: {
+    title: "Something went wrong",
+    listText: "We could not load the properties. Please try again.",
+    propertyText: "We could not load this property. Please try again.",
+    retry: "Try again",
+  },
+};
+
+export type Dictionary = typeof en;
+export default en;
