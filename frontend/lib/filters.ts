@@ -15,6 +15,15 @@ type RawParams = Record<string, string | string[] | undefined>;
 
 const SORTS: SortOption[] = ["newest", "price_asc", "price_desc", "size_desc"];
 
+export const DEFAULT_FILTERS: Filters = {
+  type: null,
+  q: "",
+  minPrice: null,
+  maxPrice: null,
+  minSize: null,
+  sort: "newest",
+};
+
 function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
 }
@@ -39,8 +48,22 @@ export function parseFilters(params: RawParams): Filters {
   };
 }
 
+// The opposite of parseFilters: only the filters that are set go into the
+// URL, so it stays short, like "?type=rent&minPrice=500".
+export function filtersToQuery(f: Filters): string {
+  const params = new URLSearchParams();
+  if (f.type) params.set("type", f.type);
+  if (f.q.trim()) params.set("q", f.q.trim());
+  if (f.minPrice !== null) params.set("minPrice", String(f.minPrice));
+  if (f.maxPrice !== null) params.set("maxPrice", String(f.maxPrice));
+  if (f.minSize !== null) params.set("minSize", String(f.minSize));
+  if (f.sort !== "newest") params.set("sort", f.sort);
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
 export function applyFilters(assets: Asset[], f: Filters): Asset[] {
-  const q = f.q.toLowerCase();
+  const q = f.q.trim().toLowerCase();
   const result = assets.filter(
     (a) =>
       (f.type === null || a.listing_type === f.type) &&
