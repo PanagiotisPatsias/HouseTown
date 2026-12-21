@@ -11,7 +11,8 @@ if not MEDIA_BASE_URL:
     raise RuntimeError("MEDIA_BASE_URL is not set. Copy .env.example to .env and fill it in.")
 
 
-MEDIA_DIR = Path("media")
+# Where uploaded photos and videos are saved on disk.
+MEDIA_DIR = Path(os.getenv("MEDIA_DIR", "media"))
 
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
