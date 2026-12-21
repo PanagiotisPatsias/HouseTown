@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { adminFetch } from "@/lib/adminFetch";
+import { ui } from "@/lib/ui";
 
 export default function DeleteAssetButton({ assetId, name }: { assetId: number; name: string }) {
   const router = useRouter();
@@ -11,7 +12,7 @@ export default function DeleteAssetButton({ assetId, name }: { assetId: number; 
 
   async function handleDelete() {
     const confirmed = window.confirm(
-      `Delete "${name}"?\n\nThis also deletes all its photos and videos. This cannot be undone.`,
+      `Διαγραφή του «${name}»;\n\nΘα διαγραφούν και όλες οι φωτογραφίες και τα βίντεό του. Η ενέργεια δεν αναιρείται.`,
     );
     if (!confirmed) return;
 
@@ -23,7 +24,7 @@ export default function DeleteAssetButton({ assetId, name }: { assetId: number; 
       });
       // 404 means it is already gone, which is the result we wanted anyway.
       if (!res.ok && res.status !== 404) {
-        setError(`Could not delete the property (error ${res.status}).`);
+        setError(`Δεν ήταν δυνατή η διαγραφή του ακινήτου (σφάλμα ${res.status}).`);
         setDeleting(false);
         return;
       }
@@ -31,7 +32,7 @@ export default function DeleteAssetButton({ assetId, name }: { assetId: number; 
       // Make sure the list page loads fresh data without the deleted property.
       router.refresh();
     } catch {
-      setError("Could not reach the server. Please try again.");
+      setError("Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή. Δοκιμάστε ξανά.");
       setDeleting(false);
     }
   }
@@ -42,11 +43,11 @@ export default function DeleteAssetButton({ assetId, name }: { assetId: number; 
         type="button"
         onClick={handleDelete}
         disabled={deleting}
-        className="rounded border border-red-600 px-4 py-2 text-red-600 disabled:opacity-50"
+        className={ui.danger}
       >
-        {deleting ? "Deleting..." : "Delete property"}
+        {deleting ? "Διαγραφή..." : "Διαγραφή ακινήτου"}
       </button>
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className={ui.error}>{error}</p>}
     </div>
   );
 }

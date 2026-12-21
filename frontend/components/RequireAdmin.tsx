@@ -11,7 +11,7 @@ async function Gate({ children }: { children: ReactNode }) {
 
 export default function RequireAdmin({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<p className="p-4">Checking login...</p>}>
+    <Suspense fallback={<p className="p-4">Έλεγχος σύνδεσης...</p>}>
       <Gate>{children}</Gate>
     </Suspense>
   );

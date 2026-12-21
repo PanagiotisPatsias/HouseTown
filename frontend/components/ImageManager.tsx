@@ -4,12 +4,13 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Image } from "@/lib/types";
 import { adminFetch } from "@/lib/adminFetch";
+import { ui } from "@/lib/ui";
 
 // Turn a failed response into a message the realtor can understand.
 function uploadErrorMessage(fileName: string, status: number): string {
-  if (status === 413) return `${fileName}: the file is too large (max 10 MB).`;
-  if (status === 415) return `${fileName}: only JPEG, PNG and WebP images are allowed.`;
-  return `${fileName}: upload failed (error ${status}).`;
+  if (status === 413) return `${fileName}: το αρχείο είναι πολύ μεγάλο (μέγιστο 10 MB).`;
+  if (status === 415) return `${fileName}: επιτρέπονται μόνο εικόνες JPEG, PNG και WebP.`;
+  return `${fileName}: η μεταφόρτωση απέτυχε (σφάλμα ${status}).`;
 }
 
 export default function ImageManager({ assetId, images }: { assetId: number; images: Image[] }) {
@@ -35,7 +36,7 @@ export default function ImageManager({ assetId, images }: { assetId: number; ima
         const res = await adminFetch(`/assets/${assetId}/images`, { method: "POST", body });
         if (!res.ok) failed.push(uploadErrorMessage(file.name, res.status));
       } catch {
-        failed.push(`${file.name}: could not reach the server.`);
+        failed.push(`${file.name}: δεν ήταν δυνατή η επικοινωνία με τον διακομιστή.`);
       }
     }
 
@@ -47,14 +48,14 @@ export default function ImageManager({ assetId, images }: { assetId: number; ima
   }
 
   async function handleDelete(image: Image) {
-    if (!window.confirm("Delete this photo?")) return;
+    if (!window.confirm("Διαγραφή αυτής της φωτογραφίας;")) return;
     setBusy(true);
     setErrors([]);
     try {
       const res = await adminFetch(`/assets/${assetId}/images/${image.id}`, { method: "DELETE" });
-      if (!res.ok) setErrors([`Could not delete the photo (error ${res.status}).`]);
+      if (!res.ok) setErrors([`Δεν ήταν δυνατή η διαγραφή της φωτογραφίας (σφάλμα ${res.status}).`]);
     } catch {
-      setErrors(["Could not reach the server."]);
+      setErrors(["Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή."]);
     }
     setBusy(false);
     router.refresh();
@@ -74,9 +75,9 @@ export default function ImageManager({ assetId, images }: { assetId: number; ima
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image_ids: ids }),
       });
-      if (!res.ok) setErrors([`Could not change the order (error ${res.status}).`]);
+      if (!res.ok) setErrors([`Δεν ήταν δυνατή η αλλαγή σειράς (σφάλμα ${res.status}).`]);
     } catch {
-      setErrors(["Could not reach the server."]);
+      setErrors(["Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή."]);
     }
     setBusy(false);
     router.refresh();
@@ -85,21 +86,23 @@ export default function ImageManager({ assetId, images }: { assetId: number; ima
   return (
     <div className="space-y-4">
       {images.length === 0 ? (
-        <p>No photos yet. The first photo becomes the cover.</p>
+        <p className="text-sm text-gray-500">Δεν υπάρχουν φωτογραφίες ακόμα. Η πρώτη φωτογραφία γίνεται το εξώφυλλο.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2">
           {images.map((image, index) => (
-            <li key={image.id} className="space-y-2 rounded border p-2">
-              <img src={image.url} alt={`Photo ${index + 1}`} className="h-32 w-full rounded object-cover" />
+            <li key={image.id} className="space-y-2 rounded-lg border border-gray-200 p-2">
+              <img src={image.url} alt={`Φωτογραφία ${index + 1}`} className="aspect-[4/3] w-full rounded-md object-cover" />
               <div className="flex items-center justify-between gap-2 text-sm">
-                <span>{index === 0 ? "Cover" : `#${index + 1}`}</span>
+                <span className={index === 0 ? "rounded-full bg-copper/20 px-2 py-0.5 text-xs font-semibold text-copper-dark" : "text-xs text-gray-500"}>
+                  {index === 0 ? "Εξώφυλλο" : `#${index + 1}`}
+                </span>
                 <div className="flex gap-1">
                   <button
                     type="button"
                     onClick={() => handleMove(index, -1)}
                     disabled={busy || index === 0}
-                    aria-label="Move left"
-                    className="rounded border px-2 disabled:opacity-30"
+                    aria-label="Μετακίνηση αριστερά"
+                    className={ui.icon}
                   >
                     ←
                   </button>
@@ -107,8 +110,8 @@ export default function ImageManager({ assetId, images }: { assetId: number; ima
                     type="button"
                     onClick={() => handleMove(index, 1)}
                     disabled={busy || index === images.length - 1}
-                    aria-label="Move right"
-                    className="rounded border px-2 disabled:opacity-30"
+                    aria-label="Μετακίνηση δεξιά"
+                    className={ui.icon}
                   >
                     →
                   </button>
@@ -116,8 +119,8 @@ export default function ImageManager({ assetId, images }: { assetId: number; ima
                     type="button"
                     onClick={() => handleDelete(image)}
                     disabled={busy}
-                    aria-label="Delete photo"
-                    className="rounded border px-2 text-red-600 disabled:opacity-30"
+                    aria-label="Διαγραφή φωτογραφίας"
+                    className={ui.iconDanger}
                   >
                     ✕
                   </button>
@@ -128,25 +131,26 @@ export default function ImageManager({ assetId, images }: { assetId: number; ima
         </ul>
       )}
 
-      <form onSubmit={handleUpload} className="flex flex-wrap items-center gap-2">
+      <form onSubmit={handleUpload} className={ui.uploadBox}>
         <input
           key={inputKey}
           type="file"
           multiple
           accept="image/jpeg,image/png,image/webp"
           onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+          className={ui.fileInput}
         />
         <button
           type="submit"
           disabled={busy || files.length === 0}
-          className="rounded border px-4 py-2 disabled:opacity-50"
+          className={ui.primary}
         >
-          {busy ? "Working..." : `Upload${files.length > 1 ? ` ${files.length} photos` : ""}`}
+          {busy ? "Μεταφόρτωση..." : `Μεταφόρτωση${files.length > 1 ? ` ${files.length} φωτογραφιών` : ""}`}
         </button>
       </form>
 
       {errors.length > 0 && (
-        <ul className="text-red-600">
+        <ul className={ui.error}>
           {errors.map((message) => (
             <li key={message}>{message}</li>
           ))}

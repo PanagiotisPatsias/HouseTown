@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Asset, ListingType } from "@/lib/types";
 import { adminFetch } from "@/lib/adminFetch";
+import { ui } from "@/lib/ui";
+import { CATEGORIES, CATEGORY_KEYS, TYPE_NAMES, type Category } from "@/lib/propertyTypes";
 
 // An empty input means "not filled in", which the backend stores as null.
 function toNumberOrNull(value: string): number | null {
@@ -19,8 +21,6 @@ function toInputValue(value: string | number | null): string {
   return value === null ? "" : String(value);
 }
 
-const inputClass = "mt-1 block w-full rounded border p-2";
-
 // Without an asset the form creates a new property (POST);
 // with an asset it edits that property (PATCH).
 export default function AssetForm({ asset }: { asset?: Asset }) {
@@ -28,6 +28,8 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
   const isEdit = asset !== undefined;
 
   const [listingType, setListingType] = useState<ListingType>(asset?.listing_type ?? "sale");
+  const [category, setCategory] = useState<Category | null>(asset?.category ?? null);
+  const [subcategory, setSubcategory] = useState(asset?.subcategory ?? "");
   const [location, setLocation] = useState(toInputValue(asset?.location ?? null));
   const [price, setPrice] = useState(toInputValue(asset?.price ?? null));
   const [mSquare, setMSquare] = useState(toInputValue(asset?.m_square ?? null));
@@ -51,6 +53,8 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           listing_type: listingType,
+          category,
+          subcategory: category && subcategory ? subcategory : null,
           location: toTextOrNull(location),
           price: toNumberOrNull(price),
           m_square: toNumberOrNull(mSquare),
@@ -61,8 +65,8 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
       if (!res.ok) {
         setError(
           res.status === 422
-            ? "Some fields are not valid. Please check them."
-            : `Could not save the property (error ${res.status}).`,
+            ? "Μερικά πεδία δεν είναι έγκυρα. Ελέγξτε τα."
+            : `Η αποθήκευση του ακινήτου απέτυχε (σφάλμα ${res.status}).`,
         );
         return;
       }
@@ -77,92 +81,144 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
       }
     } catch {
       // fetch itself failed: the backend is down or unreachable.
-      setError("Could not reach the server. Please try again.");
+      setError("Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή. Δοκιμάστε ξανά.");
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <fieldset>
-        <legend className="font-semibold">Listing type</legend>
-        <div className="mt-1 flex gap-6">
-          <label className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="listing_type"
-              value="sale"
-              checked={listingType === "sale"}
-              onChange={() => setListingType("sale")}
-            />
-            For sale
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="listing_type"
-              value="rent"
-              checked={listingType === "rent"}
-              onChange={() => setListingType("rent")}
-            />
-            For rent
-          </label>
+        <legend className={ui.label}>Διαθέσιμο προς</legend>
+        {/* Two big buttons instead of small radio circles; they are still radio inputs. */}
+        <div className="mt-1 grid grid-cols-2 gap-2 sm:max-w-xs">
+          {(["sale", "rent"] as const).map((type) => (
+            <label
+              key={type}
+              className="relative cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-center text-sm font-medium transition has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-copper"
+            >
+              <input
+                type="radio"
+                name="listing_type"
+                value={type}
+                checked={listingType === type}
+                onChange={() => setListingType(type)}
+                className="sr-only"
+              />
+              {type === "sale" ? "Πώληση" : "Ενοικίαση"}
+            </label>
+          ))}
         </div>
       </fieldset>
 
-      <label className="block">
-        Location
+      <fieldset>
+        <legend className={ui.label}>Κατηγορία ακινήτου</legend>
+        <div className="mt-1 grid grid-cols-3 gap-2 sm:max-w-md">
+          {CATEGORY_KEYS.map((key) => (
+            <label
+              key={key}
+              className="relative cursor-pointer rounded-lg border border-gray-300 px-3 py-2 text-center text-sm font-medium transition has-checked:border-copper has-checked:bg-copper/10 has-checked:text-copper-dark has-focus-visible:ring-2 has-focus-visible:ring-copper"
+            >
+              <input
+                type="radio"
+                name="category"
+                value={key}
+                checked={category === key}
+                onChange={() => {
+                  if (category !== key) setSubcategory("");
+                  setCategory(key);
+                }}
+                className="sr-only"
+              />
+              {TYPE_NAMES.el.categories[key]}
+            </label>
+          ))}
+        </div>
+
+        {category && (
+          <label className={`${ui.label} mt-3 sm:max-w-md`}>
+            Υποκατηγορία
+            <select
+              value={subcategory}
+              onChange={(e) => setSubcategory(e.target.value)}
+              className={ui.input}
+            >
+              <option value="">Επιλέξτε υποκατηγορία</option>
+              {CATEGORIES[category].map((sub) => (
+                <option key={sub} value={sub}>
+                  {TYPE_NAMES.el.sub[category][sub]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {category && (
+          <button
+            type="button"
+            onClick={() => {
+              setCategory(null);
+              setSubcategory("");
+            }}
+            className="mt-2 text-sm text-gray-500 underline hover:text-ink"
+          >
+            Καθαρισμός τύπου
+          </button>
+        )}
+      </fieldset>
+
+      <label className={ui.label}>
+        Τοποθεσία
         <input
           value={location}
           onChange={(e) => setLocation(e.target.value)}
-          className={inputClass}
+          placeholder="π.χ. Καλαμαριά, Θεσσαλονίκη"
+          className={ui.input}
         />
       </label>
 
-      <label className="block">
-        {listingType === "rent" ? "Rent per month (€)" : "Price (€)"}
-        <input
-          type="number"
-          min={0}
-          step={1}
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          className={inputClass}
-        />
-      </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className={ui.label}>
+          {listingType === "rent" ? "Ενοίκιο ανά μήνα (€)" : "Τιμή (€)"}
+          <input
+            type="number"
+            min={0}
+            step={1}
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            className={ui.input}
+          />
+        </label>
 
-      <label className="block">
-        Size (m²)
-        <input
-          type="number"
-          min={0}
-          step={1}
-          value={mSquare}
-          onChange={(e) => setMSquare(e.target.value)}
-          className={inputClass}
-        />
-      </label>
+        <label className={ui.label}>
+          Εμβαδόν (m²)
+          <input
+            type="number"
+            min={0}
+            step={1}
+            value={mSquare}
+            onChange={(e) => setMSquare(e.target.value)}
+            className={ui.input}
+          />
+        </label>
+      </div>
 
-      <label className="block">
-        Description
+      <label className={ui.label}>
+        Περιγραφή
         <textarea
-          rows={5}
+          rows={6}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className={inputClass}
+          className={ui.input}
         />
       </label>
 
-      {error && <p className="text-red-600">{error}</p>}
-      {saved && <p className="text-green-600">Changes saved.</p>}
+      {error && <p className={ui.error}>{error}</p>}
+      {saved && <p className={ui.success}>Οι αλλαγές αποθηκεύτηκαν.</p>}
 
-      <button
-        type="submit"
-        disabled={saving}
-        className="rounded border px-4 py-2 disabled:opacity-50"
-      >
-        {saving ? "Saving..." : isEdit ? "Save changes" : "Create property"}
+      <button type="submit" disabled={saving} className={ui.primary}>
+        {saving ? "Αποθήκευση..." : isEdit ? "Αποθήκευση αλλαγών" : "Δημιουργία ακινήτου"}
       </button>
     </form>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { publicApiUrl } from "@/lib/config";
 
 export default function LogoutButton() {
   const router = useRouter();
@@ -10,7 +11,7 @@ export default function LogoutButton() {
   async function handleLogout() {
     setBusy(true);
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/logout`, {
+      await fetch(`${publicApiUrl()}/auth/logout`, {
         method: "POST",
         credentials: "include",
       });
@@ -22,8 +23,13 @@ export default function LogoutButton() {
   }
 
   return (
-    <button type="button" onClick={handleLogout} disabled={busy} className="rounded border px-3 py-1 disabled:opacity-50">
-      {busy ? "Logging out..." : "Log out"}
+    <button
+      type="button"
+      onClick={handleLogout}
+      disabled={busy}
+      className="rounded-lg border border-white/20 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-white/10 disabled:opacity-50"
+    >
+      {busy ? "Αποσύνδεση..." : "Αποσύνδεση"}
     </button>
   );
 }
