@@ -6,14 +6,21 @@ from database import get_db
 from models import Asset
 from sqlalchemy import select
 from storage import delete_file
+from property_types import check_type
 
 
 router = APIRouter(prefix="/assets", tags = ["Assets"])
 
 @router.post("", status_code=201, dependencies=[Depends(require_admin)])
 def add_asset(asset: AssetCreateInput, db: Session = Depends(get_db)) -> AssetCreateOutput :
+    problem = check_type(asset.category, asset.subcategory)
+    if problem:
+        raise HTTPException(status_code=422, detail=problem)
+
     assett = Asset(
         listing_type = asset.listing_type,
+        category = asset.category,
+        subcategory = asset.subcategory,
         location = asset.location,
         price = asset.price,
         m_square = asset.m_square,
@@ -84,6 +91,18 @@ def change_asset(asset_id: int, data : AssetChangeInput, db: Session = Depends(g
                 detail="Asset not found"
             )
     change = data.model_dump(exclude_unset=True)
+
+    # Check the type as it will be after the change. Changing the category
+    # without sending a subcategory clears the old subcategory.
+    category = change.get("category", asset.category)
+    subcategory = change.get("subcategory", asset.subcategory)
+    if "category" in change and "subcategory" not in change and category != asset.category:
+        subcategory = None
+        change["subcategory"] = None
+    problem = check_type(category, subcategory)
+    if problem:
+        raise HTTPException(status_code=422, detail=problem)
+
     for field, index in change.items():
         setattr(asset, field, index)
 

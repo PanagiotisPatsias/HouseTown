@@ -4,10 +4,13 @@ from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_valid
 from storage import file_url
 
 ListingType = Literal["sale", "rent"]
+Category = Literal["residence", "commercial", "land"]
 
 
 class AssetCreateInput(BaseModel):
     listing_type : ListingType = "sale"
+    category : Category | None = None
+    subcategory : str | None = Field(default=None, max_length=30)
     location : str | None = None
     price : int | None = None
     m_square : int | None = None
@@ -16,6 +19,8 @@ class AssetCreateInput(BaseModel):
 
 class AssetChangeInput(BaseModel):
     listing_type : ListingType | None = None
+    category : Category | None = None
+    subcategory : str | None = Field(default=None, max_length=30)
     location : str | None = None
     price : int | None = None
     m_square : int | None = None
@@ -62,6 +67,8 @@ class AssetCreateOutput(BaseModel):
 
     id : int
     listing_type : ListingType
+    category : str | None
+    subcategory : str | None
     location : str | None
     price : int | None
     m_square : int | None

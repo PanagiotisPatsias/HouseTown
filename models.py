@@ -28,6 +28,8 @@ class Asset(Base):
 
     id : Mapped[int] = mapped_column(primary_key =  True)
     listing_type : Mapped[str] = mapped_column(String(4), server_default="sale")
+    category : Mapped[str | None] = mapped_column(String(20))
+    subcategory : Mapped[str | None] = mapped_column(String(30))
     price : Mapped[int | None] 
     m_square : Mapped[int | None] 
     location : Mapped[str| None]
